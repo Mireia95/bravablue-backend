@@ -28,7 +28,7 @@ app.use((req, res, next) => {
 //ruta general de error
 app.use((err, req, res, next) => {
   console.error('ERROR: ', err);
-  return res.status(err.status || 500).json(err.message || 'Unexpected error');
+  return res.status(err.status || 500).json({ message: err.message || 'Unexpected error' });
 });
 
 app.listen(PORT, () => {
