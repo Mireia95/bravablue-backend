@@ -25,32 +25,6 @@ const getSpeciesById = async (req, res, next) => {
   }
 }
 
-//*GET BY AREA - filtrar species según Area
-const getSpeciesByArea = async (req, res, next) => {
-  try {
-    const { area } = req.params
-    const species = await Species.find({ area })
-    if (species) {
-      return res.status(200).json(species)
-    }
-  } catch (error) {
-    next(error)
-  }
-}
-
-//*GET BY RARITY - filtrar species según Rarity
-const getSpeciesByRarity = async (req, res, next) => {
-  try {
-    const { rarity } = req.params
-    const species = await Species.find({ rarity })
-    if (species) {
-      return res.status(200).json(species)
-    }
-  } catch (error) {
-    next(error)
-  }
-}
-
 //*POST - para postearla, solo si eres ADMIN
 const createSpecies = async (req, res, next) => {
   try {
@@ -110,12 +84,6 @@ const deleteSpecies = async (req, res, next) => {
     const { id } = req.params
     const deletedSpecies = await Species.findByIdAndDelete(id)
 
-    if (!deletedSpecies) {
-      const error = new Error('Species not found')
-      error.status = 404
-      return next(error)
-    }
-
     //elimino imagen en Cloudinary
     deletedSpecies.image ? deleteFileCloudinary(deletedSpecies.image) : null
 
@@ -131,8 +99,6 @@ const deleteSpecies = async (req, res, next) => {
 module.exports = {
   getSpecies,
   getSpeciesById,
-  getSpeciesByArea,
-  getSpeciesByRarity,
   updateSpecies,
   createSpecies,
   deleteSpecies

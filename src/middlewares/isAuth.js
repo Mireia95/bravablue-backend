@@ -4,7 +4,7 @@ const { verifyToken } = require('../utils/jwt')
 const isAuth = async (req, res, next) => {
   try {
     const token = req.headers.authorization?.replace('Bearer ', '')
-    if (!token) return res.status(401).json('Unauthorized. Invalid token')
+    if (!token) return res.status(401).json({ message: 'Unauthorized. Invalid token', error: error })
 
     const { id } = verifyToken(token)
     const user = await User.findById(id)
