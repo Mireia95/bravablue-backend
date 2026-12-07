@@ -58,6 +58,12 @@ const deleteSpot = async (req, res, next) => {
     const { id } = req.params
     const deletedSpot = await Spot.findByIdAndDelete(id)
 
+    if (!deletedSpot) {
+      const error = new Error('Spot not found')
+      error.status = 404
+      return next(error)
+    }
+
     //elimino imagen en Cloudinary
     deletedSpot.image ? deleteFileCloudinary(deletedSpot.image) : null
 

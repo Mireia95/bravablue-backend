@@ -30,6 +30,12 @@ const deleteComment = async (req, res, next) => {
 
     const deletedComment = await Comment.findByIdAndDelete(id)
 
+    if (!deletedComment) {
+      const error = new Error('Comment not found')
+      error.status = 404
+      return next(error)
+    }
+
     //elimino imagen
     deletedComment.image ? deleteFileCloudinary(deletedComment.image) : null
 

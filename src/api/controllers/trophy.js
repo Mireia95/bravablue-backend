@@ -58,6 +58,12 @@ const deleteTrophy = async (req, res, next) => {
     const { id } = req.params
     const deletedTrophy = await Trophy.findByIdAndDelete(id)
 
+    if (!deletedTrophy) {
+      const error = new Error('Trophy not found')
+      error.status = 404
+      return next(error)
+    }
+
     //elimino imagen en Cloudinary
     deletedTrophy.icon ? deleteFileCloudinary(deletedTrophy.image) : null
 

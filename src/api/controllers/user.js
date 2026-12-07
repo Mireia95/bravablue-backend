@@ -78,6 +78,12 @@ const deleteUser = async (req, res, next) => {
 
     const deletedUser = await User.findByIdAndDelete(id)
 
+    if (!deletedUser) {
+      const error = new Error('User not found')
+      error.status = 404
+      return next(error)
+    }
+
     //elimino imagen en Cloudinary
     deletedUser.image ? deleteFileCloudinary(deletedUser.image) : null
 
