@@ -84,6 +84,12 @@ const deleteSpecies = async (req, res, next) => {
     const { id } = req.params
     const deletedSpecies = await Species.findByIdAndDelete(id)
 
+    if (!deletedSpecies) {
+      const error = new Error('Species not found')
+      error.status = 404
+      return next(error)
+    }
+
     //elimino imagen en Cloudinary
     deletedSpecies.image ? deleteFileCloudinary(deletedSpecies.image) : null
 
