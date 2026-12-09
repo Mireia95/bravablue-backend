@@ -54,15 +54,11 @@ const updateSpecies = async (req, res, next) => {
     modifiedSpecies._id = id
 
     //aseguro que los datos array [] no den undefined
-
     const comments = req.body.comments || []
-
-    modifiedSpecies.comments = [...oldSpecies.comments, ...comments]
+    modifiedSpecies.comments = [...oldSpecies?.comments, ...comments]
 
     if (req.file) {
-      modifiedSpecies.image = req.file.path
-
-      oldSpecies.image ? deleteFileCloudinary(oldSpecies.image) : null
+      modifiedSpecies.image = req.file.path //guardo la nueva image en req.file.path
     }
 
     const updatedSpecies = await Species.findByIdAndUpdate(
@@ -72,6 +68,10 @@ const updateSpecies = async (req, res, next) => {
         new: true
       }
     )
+
+    //elimino la image anterior de Cloudinary
+    oldSpecies?.image ? deleteFileCloudinary(oldSpecies.image) : null
+
     return res.status(200).json(updatedSpecies)
   } catch (error) {
     next(error)

@@ -52,19 +52,21 @@ const updateUser = async (req, res, next) => {
     const species = req.body.species || []
     const comments = req.body.comments || []
     const trophies = req.body.trophies || []
-    modifiedUser.species = [...oldUser.species, ...species]
-    modifiedUser.comments = [...oldUser.comments, ...comments]
-    modifiedUser.trophies = [...oldUser.trophies, ...trophies]
+    modifiedUser.species = [...oldUser?.species, ...species]
+    modifiedUser.comments = [...oldUser?.comments, ...comments]
+    modifiedUser.trophies = [...oldUser?.trophies, ...trophies]
 
     if (req.file) {
       modifiedUser.image = req.file.path
-
-      oldUser.image ? deleteFileCloudinary(oldUser.image) : null
     }
 
     const updatedUser = await User.findByIdAndUpdate(id, modifiedUser, {
       new: true
     })
+
+    //elimino su antigua imagen de Cloudinary
+    oldUser.image ? deleteFileCloudinary(oldUser.image) : null
+
     return res.status(200).json(updatedUser)
   } catch (error) {
     next(error)

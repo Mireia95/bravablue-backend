@@ -37,15 +37,20 @@ const updateTrophy = async (req, res, next) => {
     const modifiedTrophy = new Trophy(req.body)
     modifiedTrophy._id = id
 
+    let oldTrophy = null;
+
     if (req.file) {
-      modifiedTrophy.image = req.file.path
-      const oldTrophy = await Spot.findById(id)
-      oldTrophy.image ? deleteFileCloudinary(oldTrophy.image) : null
+      oldTrophy = await Trophy.findById(id) //guardo el trofeo antes de actualizarlo para borrar en Cloudinary su anterior icon, quedandonos solo con el nuevo
+      modifiedTrophy.icon = req.file.path //guardo el nuevo icon en req.file.path
     }
 
     const updatedTrophy = await Trophy.findByIdAndUpdate(id, modifiedTrophy, {
       new: true
     })
+
+    //elimino icon anterior de Cloudinary
+    oldTrophy?.icon ? deleteFileCloudinary(oldTrophy.icon) : null
+
     return res.status(200).json(updatedTrophy)
   } catch (error) {
     next(error)

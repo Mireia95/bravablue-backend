@@ -37,15 +37,20 @@ const updateSpot = async (req, res, next) => {
     const modifiedSpot = new Spot(req.body)
     modifiedSpot._id = id
 
+    let oldSpot = null;
+
     if (req.file) {
-      modifiedSpot.image = req.file.path
-      const oldSpot = await Spot.findById(id)
-      oldSpot.image ? deleteFileCloudinary(oldSpot.image) : null
+      oldSpot = await Spot.findById(id) //guardo el spot antes de actualizarlo para borrar en Cloudinary su anterior image, quedandonos solo con la nueva
+      modifiedSpot.image = req.file.path //guardo la nueva image en req.file.path
     }
 
     const updatedSpot = await Spot.findByIdAndUpdate(id, modifiedSpot, {
       new: true
     })
+
+    //elimino image anterior de Cloudinary
+    oldSpot?.image ? deleteFileCloudinary(oldSpot.image) : null
+
     return res.status(200).json(updatedSpot)
   } catch (error) {
     next(error)
