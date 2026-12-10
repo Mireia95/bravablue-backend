@@ -102,10 +102,27 @@ const deleteSpecies = async (req, res, next) => {
   }
 }
 
+//*CONTROL - para obtener la lista de opciones en el frontend, en el form de "crear" o "editar" especies, en los datos que requieren <select> (category, season, rarity, activity)
+const getSpeciesOptions = async (req, res, next) => {
+  try {
+    const options = {
+      categories: Species.schema.path("category").enumValues,
+      rarities: Species.schema.path('rarity').enumValues,
+      seasons: Species.schema.path('season').options.type[0].enum,
+      activities: Species.schema.path('activity').enumValues
+    }
+    return res.status(200).json(options);
+  } catch (error) {
+    next(error)
+  }
+}
+
+
 module.exports = {
   getSpecies,
   getSpeciesById,
   updateSpecies,
   createSpecies,
-  deleteSpecies
+  deleteSpecies,
+  getSpeciesOptions
 }
