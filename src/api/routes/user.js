@@ -6,7 +6,6 @@ const {
   updateUser
 } = require('../controllers/user')
 const User = require('../models/User')
-const { upload } = require('../../middlewares/file')
 
 const usersRouter = require('express').Router()
 
@@ -17,7 +16,7 @@ usersRouter.get(
   getUserById
 )
 usersRouter.get('/', isAdmin, getUsers)
-usersRouter.put('/:id', isAuth, upload.single('image'), updateUser)
+usersRouter.put('/:id', isAuth, updateUser)
 usersRouter.delete(
   '/:id',
   isAuth,

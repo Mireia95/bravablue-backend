@@ -56,16 +56,9 @@ const updateUser = async (req, res, next) => {
     modifiedUser.comments = [...oldUser?.comments, ...comments]
     modifiedUser.trophies = [...oldUser?.trophies, ...trophies]
 
-    if (req.file) {
-      modifiedUser.image = req.file.path
-    }
-
     const updatedUser = await User.findByIdAndUpdate(id, modifiedUser, {
       new: true
     })
-
-    //elimino su antigua imagen de Cloudinary
-    oldUser.image ? deleteFileCloudinary(oldUser.image) : null
 
     return res.status(200).json(updatedUser)
   } catch (error) {
@@ -86,8 +79,6 @@ const deleteUser = async (req, res, next) => {
       return next(error)
     }
 
-    //elimino imagen en Cloudinary
-    deletedUser.image ? deleteFileCloudinary(deletedUser.image) : null
 
     return res.status(200).json({
       message: 'User deleted successfully',

@@ -47,6 +47,7 @@ const createSpecies = async (req, res, next) => {
 
 //*PUT - actualizar especie, solo si eres ADMIN
 const updateSpecies = async (req, res, next) => {
+  console.log(req.body)
   try {
     const { id } = req.params
     const oldSpecies = await Species.findById(id)
@@ -57,7 +58,9 @@ const updateSpecies = async (req, res, next) => {
     const comments = req.body.comments || []
     modifiedSpecies.comments = [...oldSpecies?.comments, ...comments]
 
+    let oldImageSpecies = null
     if (req.file) {
+      oldImageSpecies = oldSpecies.image //si el user actualiza la imagen, guardo la anterior en una variable antes de actualizar la especie, asi podré borrar en Cloudinary la anterior, quedandonos solo con la nueva
       modifiedSpecies.image = req.file.path //guardo la nueva image en req.file.path
     }
 
@@ -70,7 +73,7 @@ const updateSpecies = async (req, res, next) => {
     )
 
     //elimino la image anterior de Cloudinary
-    oldSpecies?.image ? deleteFileCloudinary(oldSpecies.image) : null
+    oldImageSpecies ? deleteFileCloudinary(oldImageSpecies) : null
 
     return res.status(200).json(updatedSpecies)
   } catch (error) {

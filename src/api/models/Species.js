@@ -24,6 +24,10 @@ const speciesSchema = new Schema(
       enum: ['común', 'poco común', 'raro', 'legendario'],
       required: true
     },
+    size: {
+      min: { type: Number },
+      max: { type: Number },
+    },
     area: [{ type: mongoose.Types.ObjectId, ref: 'areas' }],
     season: [
       {

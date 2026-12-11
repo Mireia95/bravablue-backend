@@ -8,10 +8,6 @@ const createComment = async (req, res, next) => {
     //en el body hay que pasarle el _id del user
     const newComment = new Comment(req.body)
 
-    if (req.file) {
-      newComment.image = req.file.path
-    }
-
     const createdComment = await newComment.save()
     return res.status(201).json({
       message: 'Comment created successfully',
@@ -35,9 +31,6 @@ const deleteComment = async (req, res, next) => {
       error.status = 404
       return next(error)
     }
-
-    //elimino imagen
-    deletedComment.image ? deleteFileCloudinary(deletedComment.image) : null
 
     return res.status(200).json({
       message: 'Comment deleted successfully',

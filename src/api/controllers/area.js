@@ -27,13 +27,14 @@ const createArea = async (req, res, next) => {
 const updateArea = async (req, res, next) => {
   try {
     const { id } = req.params
-    const oldArea = await Area.findById(id)
     const modifiedArea = new Area(req.body)
     modifiedArea._id = id
 
     //aseguro que los datos array [] no den undefined
     const spots = req.body.spots || []
-    modifiedArea.spots = [...oldArea.spots, ...spots]
+    //el form manda la lista completa de spots
+    //no hace falta guardar los viejos, podemos pisar la lista
+    modifiedArea.spots = spots
 
     const updatedArea = await Area.findByIdAndUpdate(id, modifiedArea, {
       new: true

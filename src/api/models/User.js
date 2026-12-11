@@ -15,7 +15,6 @@ const userSchema = new Schema(
       required: true
     },
     terms: { type: Boolean, required: true },
-    image: { type: String, trim: true },
     role: {
       type: String,
       required: true,
