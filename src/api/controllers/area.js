@@ -39,7 +39,7 @@ const updateArea = async (req, res, next) => {
     const updatedArea = await Area.findByIdAndUpdate(id, modifiedArea, {
       new: true
     })
-    return res.status(200).json(updatedArea)
+    return res.status(200).json({ message: 'Area updated successfully', area: updatedArea })
   } catch (error) {
     next(error)
   }

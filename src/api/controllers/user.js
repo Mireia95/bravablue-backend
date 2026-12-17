@@ -60,7 +60,10 @@ const updateUser = async (req, res, next) => {
       new: true
     })
 
-    return res.status(200).json(updatedUser)
+    return res.status(200).json({
+      message: 'User updated successfully',
+      trophy: updatedUser
+    })
   } catch (error) {
     next(error)
   }

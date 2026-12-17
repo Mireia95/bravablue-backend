@@ -15,7 +15,7 @@ const loginUser = async (req, res, next) => {
     if (bcrypt.compareSync(req.body.password, user.password)) {
       const token = generateToken(user._id, user.email);
       user.password = null;
-      return res.status(200).json({ message: 'Login successfully', token, user });
+      return res.status(200).json({ message: 'Login successfully', user });
     } else {
       const error = new Error('Invalid credentials');
       error.status = 401;
@@ -50,7 +50,7 @@ const registerUser = async (req, res, next) => {
     }
 
     const userDB = await user.save();
-    return res.status(201).json(userDB);
+    return res.status(201).json({ message: 'Sign up successfully', userDB });
   } catch (error) {
     next(error);
   }

@@ -51,7 +51,7 @@ const updateSpot = async (req, res, next) => {
     //elimino image anterior de Cloudinary
     oldSpot?.image ? deleteFileCloudinary(oldSpot.image) : null
 
-    return res.status(200).json(updatedSpot)
+    return res.status(200).json({ message: 'Spot updated successfully', spot: updatedSpot })
   } catch (error) {
     next(error)
   }

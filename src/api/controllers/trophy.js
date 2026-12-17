@@ -51,7 +51,7 @@ const updateTrophy = async (req, res, next) => {
     //elimino icon anterior de Cloudinary
     oldTrophy?.icon ? deleteFileCloudinary(oldTrophy.icon) : null
 
-    return res.status(200).json(updatedTrophy)
+    return res.status(200).json({ message: 'Trophy updated successfully', trophy: updatedTrophy })
   } catch (error) {
     next(error)
   }
