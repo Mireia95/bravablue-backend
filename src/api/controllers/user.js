@@ -1,4 +1,5 @@
 const { deleteFileCloudinary } = require('../../utils/deleteFileCloudinary')
+const Species = require('../models/Species')
 const User = require('../models/User')
 
 //*GET
@@ -49,7 +50,7 @@ const updateUser = async (req, res, next) => {
     modifiedUser._id = id
 
     //aseguro que los datos array [] no den undefined
-    const species = req.body.species || []
+    const species = req.body.seenSpecies || []
     const comments = req.body.comments || []
     const trophies = req.body.trophies || []
     modifiedUser.species = [...oldUser?.species, ...species]
@@ -60,10 +61,62 @@ const updateUser = async (req, res, next) => {
       new: true
     })
 
+    updatedUser.password = null;
     return res.status(200).json({
       message: 'User updated successfully',
-      trophy: updatedUser
+      user: updatedUser
     })
+  } catch (error) {
+    next(error)
+  }
+}
+
+//*UPDATE SEEN SPECIES
+const toggleSeenSpecies = async (req, res, next) => {
+  try {
+    const { id, speciesId } = req.params
+
+    const species = await Species.findById(speciesId)
+    if (!species) {
+      const error = new Error('Species not found')
+      error.status = 404
+      return next(error)
+    }
+
+    const user = await User.findById(id)
+    if (!user) {
+      const error = new Error('User not found')
+      error.status = 404
+      return next(error)
+    }
+
+    //chequeo si ya tiene marcada la especie, si es asi la desmarcaremos
+    let alreadySeen = false
+    user.seenSpecies.forEach((id) => {
+      if (id.toString() === speciesId) {
+        alreadySeen = true
+      }
+    })
+
+    let modifiedUser
+    if (alreadySeen) {
+      modifiedUser = { $pull: { seenSpecies: speciesId } }
+    } else {
+      modifiedUser = { $addToSet: { seenSpecies: speciesId } }
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(id, modifiedUser, {
+      new: true
+    })
+
+    updateUser.password = null;
+
+    return res.status(200).json({
+      message: 'User updated successfully',
+      user: updatedUser
+    })
+
+
   } catch (error) {
     next(error)
   }
@@ -96,5 +149,6 @@ module.exports = {
   getUsers,
   getUserById,
   updateUser,
+  toggleSeenSpecies,
   deleteUser
 }
