@@ -48,6 +48,12 @@ const updateTrophy = async (req, res, next) => {
       new: true
     })
 
+    if (!updatedTrophy) {
+      const error = new Error('Trophy not found')
+      error.status = 404
+      return next(error)
+    }
+
     //elimino icon anterior de Cloudinary
     oldTrophy?.icon ? deleteFileCloudinary(oldTrophy.icon) : null
 

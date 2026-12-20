@@ -39,6 +39,13 @@ const updateArea = async (req, res, next) => {
     const updatedArea = await Area.findByIdAndUpdate(id, modifiedArea, {
       new: true
     })
+
+    if (!updatedArea) {
+      const error = new Error('Area not found')
+      error.status = 404
+      return next(error)
+    }
+
     return res.status(200).json({ message: 'Area updated successfully', area: updatedArea })
   } catch (error) {
     next(error)

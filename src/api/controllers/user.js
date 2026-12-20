@@ -46,22 +46,27 @@ const updateUser = async (req, res, next) => {
   try {
     const { id } = req.params
     const oldUser = await User.findById(id)
+
+    if (!oldUser) {
+      const error = new Error('User not found')
+      error.status = 404
+      return next(error)
+    }
+
     const modifiedUser = new User(req.body)
     modifiedUser._id = id
 
-    //aseguro que los datos array [] no den undefined
-    const species = req.body.seenSpecies || []
-    const comments = req.body.comments || []
-    const trophies = req.body.trophies || []
-    modifiedUser.species = [...oldUser?.species, ...species]
-    modifiedUser.comments = [...oldUser?.comments, ...comments]
-    modifiedUser.trophies = [...oldUser?.trophies, ...trophies]
+    //conservo datos antiguos del user, ya que estos datos se gestionan desde otras peticiones: aquí solo conservo los que ya tenía
+    modifiedUser.seenSpecies = oldUser.seenSpecies
+    modifiedUser.comments = oldUser.comments
+    modifiedUser.trophies = oldUser.trophies
 
     const updatedUser = await User.findByIdAndUpdate(id, modifiedUser, {
       new: true
     })
 
     updatedUser.password = null;
+
     return res.status(200).json({
       message: 'User updated successfully',
       user: updatedUser

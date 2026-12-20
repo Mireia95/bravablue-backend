@@ -4,7 +4,7 @@ const { verifyToken } = require('../utils/jwt')
 const isAuth = async (req, res, next) => {
   try {
     const token = req.headers.authorization?.replace('Bearer ', '')
-    if (!token) return res.status(401).json({ message: 'Unauthorized. Invalid token', error: error })
+    if (!token) return res.status(401).json({ message: 'Unauthorized. Invalid token' })
 
     const { id } = verifyToken(token)
     const user = await User.findById(id)
@@ -44,7 +44,7 @@ const isOwnerOrAdmin = ({ Model, field }) => {
   return async (req, res, next) => {
     try {
       const id = req.params.id //user id o comment id
-      const model = await Model.findById(id) //!comment o el user
+      const model = await Model.findById(id) //comment o el user
 
       if (!model) {
         const error = new Error('Model not found')

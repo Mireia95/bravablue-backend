@@ -16,10 +16,13 @@ const getSpecies = async (req, res, next) => {
 const getSpeciesById = async (req, res, next) => {
   const id = req.params.id
   try {
-    const species = await Species.findById(id).populate('comments')
-    if (species) {
-      return res.status(200).json(species)
+    const species = await Species.findById(id).populate('comments').populate("area")
+    if (!species) {
+      const error = new Error('Species not found')
+      error.status = 404
+      return next(error)
     }
+    return res.status(200).json(species)
   } catch (error) {
     next(error)
   }
@@ -47,16 +50,21 @@ const createSpecies = async (req, res, next) => {
 
 //*PUT - actualizar especie, solo si eres ADMIN
 const updateSpecies = async (req, res, next) => {
-  console.log(req.body)
   try {
     const { id } = req.params
     const oldSpecies = await Species.findById(id)
+
+    if (!oldSpecies) {
+      const error = new Error('Species not found')
+      error.status = 404
+      return next(error)
+    }
+
     const modifiedSpecies = new Species(req.body)
     modifiedSpecies._id = id
 
-    //aseguro que los datos array [] no den undefined
-    const comments = req.body.comments || []
-    modifiedSpecies.comments = [...oldSpecies?.comments, ...comments]
+    //conservo los comments antiguos de la especie, ya que estos datos se gestionan desde otras peticiones: aquí solo conservo los que ya tenía
+    modifiedSpecies.comments = oldSpecies.comments
 
     let oldImageSpecies = null
     if (req.file) {
