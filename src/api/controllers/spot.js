@@ -1,6 +1,7 @@
 //importo modelo creado
 const { deleteFileCloudinary } = require('../../utils/deleteFileCloudinary')
 const Spot = require('../models/Spot')
+const Area = require('../models/Area')
 
 //*GET - obtener spots para pintarlos
 const getSpots = async (req, res, next) => {
@@ -48,6 +49,12 @@ const updateSpot = async (req, res, next) => {
       new: true
     })
 
+    if (!updatedSpot) {
+      const error = new Error('Spot not found')
+      error.status = 404
+      return next(error)
+    }
+
     //elimino image anterior de Cloudinary
     oldSpot?.image ? deleteFileCloudinary(oldSpot.image) : null
 
@@ -71,6 +78,14 @@ const deleteSpot = async (req, res, next) => {
 
     //elimino imagen en Cloudinary
     deletedSpot.image ? deleteFileCloudinary(deletedSpot.image) : null
+
+    //chequeo si alguna area tiene este spot. Si es asi, se lo quito
+    const spotAreas = await Area.find({ spots: id }) //podria salir mas de una
+
+    //uso $pull para quitar el spot a cada area que tenía el spot
+    for (let i = 0; i < spotAreas.length; i++) {
+      await Area.findByIdAndUpdate(spotAreas[i]._id, { $pull: { spots: id } })
+    }
 
     return res.status(200).json({
       message: 'Spot deleted successfully',

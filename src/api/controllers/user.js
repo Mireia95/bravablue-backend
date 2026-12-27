@@ -114,7 +114,7 @@ const toggleSeenSpecies = async (req, res, next) => {
       new: true
     })
 
-    updateUser.password = null;
+    updatedUser.password = null;
 
     return res.status(200).json({
       message: 'User updated successfully',
