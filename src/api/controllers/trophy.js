@@ -1,6 +1,7 @@
 //importo modelo creado
 const { deleteFileCloudinary } = require('../../utils/deleteFileCloudinary')
 const Trophy = require('../models/Trophy')
+const User = require('../models/User')
 
 //*GET - obtener trofeos para pintarlos
 const getTrophies = async (req, res, next) => {
@@ -77,6 +78,10 @@ const deleteTrophy = async (req, res, next) => {
 
     //elimino imagen en Cloudinary
     deletedTrophy.icon ? deleteFileCloudinary(deletedTrophy.icon) : null
+
+    //quito el trofeo de todos los users que lo tengan
+    //chequeo todos los users con .updateMany: si user.trophies tiene el id del trofeo que quiero eliminar, se lo quito usando $pull
+    await User.updateMany({ trophies: id }, { $pull: { trophies: id } })
 
     return res.status(200).json({
       message: 'Trophy deleted successfully',

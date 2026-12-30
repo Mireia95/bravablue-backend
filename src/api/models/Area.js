@@ -9,7 +9,7 @@ const areaSchema = new Schema(
   },
   {
     timestamps: true,
-    collections: 'areas'
+    collection: 'areas'
   }
 )
 

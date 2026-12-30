@@ -14,7 +14,7 @@ const commentSchema = new Schema(
   },
   {
     timestamps: true,
-    collections: 'comments'
+    collection: 'comments'
   }
 );
 

@@ -27,7 +27,7 @@ const userSchema = new Schema(
   },
   {
     timestamps: true,
-    collections: 'users'
+    collection: 'users'
   }
 );
 

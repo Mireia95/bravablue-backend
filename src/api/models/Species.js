@@ -46,7 +46,7 @@ const speciesSchema = new Schema(
   },
   {
     timestamps: true,
-    collections: 'species'
+    collection: 'species'
   }
 );
 

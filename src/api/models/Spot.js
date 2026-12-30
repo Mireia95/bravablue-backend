@@ -14,7 +14,7 @@ const spotSchema = new Schema(
   },
   {
     timestamps: true,
-    collections: 'spots'
+    collection: 'spots'
   }
 )
 

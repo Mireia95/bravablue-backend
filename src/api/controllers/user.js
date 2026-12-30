@@ -1,3 +1,4 @@
+const { checkTrophies } = require('../../utils/checkTrophies')
 const { deleteFileCloudinary } = require('../../utils/deleteFileCloudinary')
 const Species = require('../models/Species')
 const User = require('../models/User')
@@ -26,15 +27,15 @@ const getUserById = async (req, res, next) => {
       }
     }
 
-    const user = await User.findById(id)
-      .populate('species')
-      .poopulate('trophies')
+    const user = await User.findById(id);
 
     if (!user) {
       const error = new Error('User not found')
       error.status = 404
       return next(error)
     }
+
+    user.password = null;
     return res.status(200).json(user)
   } catch (error) {
     next(error)
@@ -103,6 +104,7 @@ const toggleSeenSpecies = async (req, res, next) => {
       }
     })
 
+    //si ya la ha visto la quito, si no la añado
     let modifiedUser
     if (alreadySeen) {
       modifiedUser = { $pull: { seenSpecies: speciesId } }
@@ -110,15 +112,28 @@ const toggleSeenSpecies = async (req, res, next) => {
       modifiedUser = { $addToSet: { seenSpecies: speciesId } }
     }
 
-    const updatedUser = await User.findByIdAndUpdate(id, modifiedUser, {
+    let updatedUser = await User.findByIdAndUpdate(id, modifiedUser, {
       new: true
     })
+
+    //chequeo trofeos nuevos que puede haber ganado el user
+    let newTrophies = []
+    if (!alreadySeen) {
+      newTrophies = await checkTrophies({ user: updatedUser })
+      //si ha desbloqueado alguno, los guardo en el user
+      if (newTrophies.length > 0) {
+        const newTrophyIds = newTrophies.map((trophy) => trophy._id)
+        const addTrophies = { $addToSet: { trophies: { $each: newTrophyIds } } } //añado cada trofeo del array newTrophyIds
+        updatedUser = await User.findByIdAndUpdate(id, addTrophies, { new: true })
+      }
+    }
 
     updatedUser.password = null;
 
     return res.status(200).json({
       message: 'User updated successfully',
-      user: updatedUser
+      user: updatedUser,
+      newTrophies: newTrophies
     })
 
 
