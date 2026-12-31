@@ -1,7 +1,8 @@
 const { checkTrophies } = require('../../utils/checkTrophies')
-const { deleteFileCloudinary } = require('../../utils/deleteFileCloudinary')
 const Species = require('../models/Species')
 const User = require('../models/User')
+
+const bcrypt = require('bcrypt')
 
 //*GET
 const getUsers = async (req, res, next) => {
@@ -46,27 +47,66 @@ const getUserById = async (req, res, next) => {
 const updateUser = async (req, res, next) => {
   try {
     const { id } = req.params
-    const oldUser = await User.findById(id)
+    const idUser = req.user.id //id del user que hace la petición
 
-    if (!oldUser) {
+    const existedUser = await User.findById(id)
+
+    if (!existedUser) {
       const error = new Error('User not found')
       error.status = 404
       return next(error)
     }
 
-    const modifiedUser = new User(req.body)
-    modifiedUser._id = id
+    //Para evitar errores, paso solo los valores que pueden cambiar con este controller (username, email, role si admin, password)
+    //species,trophies, comemnts del user: lo gestiona otro controller. 
 
-    //conservo datos antiguos del user, ya que estos datos se gestionan desde otras peticiones: aquí solo conservo los que ya tenía
-    modifiedUser.seenSpecies = oldUser.seenSpecies
-    modifiedUser.comments = oldUser.comments
-    modifiedUser.trophies = oldUser.trophies
+    const newUser = {}
 
-    const updatedUser = await User.findByIdAndUpdate(id, modifiedUser, {
+    if (req.body.username) {
+      newUser.username = req.body.username
+    }
+    if (req.body.email) {
+      newUser.email = req.body.email
+    }
+
+    //el role solo lo puede cambiar el admin
+    if (req.body.role && req.user.role === 'admin') {
+      newUser.role = req.body.role
+    }
+
+    //cambio contraseña
+    if (req.body.newPassword) {
+      //compruebo la longitud antes de hashear (después siempre sería larga)
+      if (req.body.newPassword.length < 5) {
+        const error = new Error('La contraseña debe tener al menos 5 caracteres')
+        error.status = 400
+        return next(error)
+      }
+
+      if (idUser !== id) {
+        const error = new Error('Solo puedes cambiar tu propia contraseña')
+        error.status = 403
+        return next(error)
+      }
+
+      //compruebo que la contraseña actual es correcta
+      const isCorrect = await bcrypt.compare(req.body.password || '', existedUser.password)
+      if (!isCorrect) {
+        const error = new Error('Contraseña actual incorrecta')
+        error.status = 400
+        return next(error)
+      }
+
+      //hasheo la nueva contraseña
+      newUser.password = await bcrypt.hash(req.body.newPassword, 10)
+    }
+
+    //actualizo el user
+    const updatedUser = await User.findByIdAndUpdate(id, newUser, {
       new: true
     })
 
-    updatedUser.password = null;
+    updatedUser.password = null
 
     return res.status(200).json({
       message: 'User updated successfully',
